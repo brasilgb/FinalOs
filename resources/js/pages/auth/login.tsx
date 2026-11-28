@@ -18,7 +18,6 @@ type LoginForm = {
 
 interface LoginProps {
     status?: string;
-    canResetPassword?: boolean;
 }
 
 export default function Login({ status }: LoginProps) {
