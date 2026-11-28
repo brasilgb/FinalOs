@@ -1,5 +1,5 @@
 import { Head, useForm, usePage } from '@inertiajs/react';
-import { EyeIcon, EyeOffIcon, LoaderCircle } from 'lucide-react';
+import { EyeIcon, EyeOffIcon, LoaderCircle, Lock, Mail } from 'lucide-react';
 import { FormEventHandler, useState } from 'react';
 
 import InputError from '@/components/input-error';
@@ -22,9 +22,9 @@ interface LoginProps {
 }
 
 export default function Login({ status, canResetPassword }: LoginProps) {
-    const { auth } = usePage().props as any;
+    const { auth } = usePage<{ auth?: { userexists?: boolean } }>().props;
     const [showPassword, setShowPassword] = useState(false);
-    
+
     const { data, setData, post, processing, errors, reset } = useForm<Required<LoginForm>>({
         email: '',
         password: '',
@@ -39,50 +39,65 @@ export default function Login({ status, canResetPassword }: LoginProps) {
     };
 
     return (
-        <AuthLayout title="Faça login na sua conta" description="Entre para gerenciar seus usuários e suas ordens de serviço">
-            <Head title="Log in" />
+        <AuthLayout title="Bem-vindo de volta" description="Entre com suas credenciais para acessar o sistema">
+            <Head title="Entrar" />
 
-            <form className="flex flex-col gap-6" onSubmit={submit}>
+            {status && <div className="auth-alert auth-alert--success">{status}</div>}
+
+            <form className="flex min-w-0 flex-col gap-6" onSubmit={submit}>
                 <div className="grid gap-6">
                     <div className="grid gap-2">
-                        <Label htmlFor="email">Endereço de e-mail</Label>
-                        <Input
-                            id="email"
-                            type="email"
-                            required
-                            autoFocus
-                            tabIndex={1}
-                            autoComplete="email"
-                            value={data.email}
-                            onChange={(e) => setData('email', e.target.value)}
-                            placeholder="email@examplo.com"
-                        />
+                        <Label htmlFor="email">E-mail</Label>
+                        <div className="relative">
+                            <Mail className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
+                            <Input
+                                id="email"
+                                type="email"
+                                required
+                                autoFocus
+                                tabIndex={1}
+                                autoComplete="email"
+                                value={data.email}
+                                onChange={(e) => setData('email', e.target.value)}
+                                placeholder="email@exemplo.com"
+                                className="pl-10"
+                            />
+                        </div>
                         <InputError message={errors.email} />
                     </div>
 
                     <div className="grid gap-2">
-                        <div className="flex items-center">
+                        <div className="flex items-center justify-between">
                             <Label htmlFor="password">Senha</Label>
                             {canResetPassword && (
-                                <TextLink href={route('password.request')} className="ml-auto text-sm" tabIndex={5}>
+                                <TextLink href={route('password.request')} className="text-sm hover:underline" tabIndex={5}>
                                     Esqueceu a senha?
                                 </TextLink>
                             )}
                         </div>
-                        <div className='relative'>
-                        <Input
-                            id="password"
-                            type={showPassword ? 'text' : 'password'}
-                            required
-                            tabIndex={2}
-                            autoComplete="current-password"
-                            value={data.password}
-                            onChange={(e) => setData('password', e.target.value)}
-                            placeholder="Senha"
-                        />
-                        <Button type='button' className='absolute right-1 top-0' variant="ghost" size="icon" onClick={() => setShowPassword(!showPassword)}>
-                            {showPassword ? <EyeOffIcon className="w-4 h-4" /> : <EyeIcon className="w-4 h-4" />}
-                        </Button>
+                        <div className="relative">
+                            <Lock className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
+                            <Input
+                                id="password"
+                                type={showPassword ? 'text' : 'password'}
+                                required
+                                tabIndex={2}
+                                autoComplete="current-password"
+                                value={data.password}
+                                onChange={(e) => setData('password', e.target.value)}
+                                placeholder="Senha"
+                                className="pr-12 pl-10"
+                            />
+                            <Button
+                                type="button"
+                                className="absolute top-1/2 right-1 -translate-y-1/2"
+                                variant="ghost"
+                                size="icon"
+                                aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
+                                onClick={() => setShowPassword(!showPassword)}
+                            >
+                                {showPassword ? <EyeOffIcon className="h-4 w-4" /> : <EyeIcon className="h-4 w-4" />}
+                            </Button>
                         </div>
                         <InputError message={errors.password} />
                     </div>
@@ -95,26 +110,32 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                             onClick={() => setData('remember', !data.remember)}
                             tabIndex={3}
                         />
-                        <Label htmlFor="remember">Lembrar-me</Label>
+                        <Label htmlFor="remember" className="cursor-pointer text-sm font-normal">
+                            Lembrar de mim
+                        </Label>
                     </div>
 
-                    <Button type="submit" className="mt-4 w-full" tabIndex={4} disabled={processing}>
-                        {processing && <LoaderCircle className="h-4 w-4 animate-spin" />}
-                        Entrar
+                    <Button type="submit" size="lg" className="w-full" tabIndex={4} disabled={processing}>
+                        {processing ? (
+                            <>
+                                <LoaderCircle className="h-4 w-4 animate-spin" />
+                                Entrando...
+                            </>
+                        ) : (
+                            'Entrar'
+                        )}
                     </Button>
                 </div>
 
-                {!auth?.userexists &&
-                    <div className="text-center text-sm text-muted-foreground">
-                        Não tem uma conta?{' '}
+                {!auth?.userexists && (
+                    <div className="text-muted-foreground text-center text-sm">
+                        Primeiro acesso?{' '}
                         <TextLink href={route('register')} tabIndex={5}>
-                            Registre-se
+                            Crie a conta de administrador
                         </TextLink>
                     </div>
-                }
+                )}
             </form>
-
-            {status && <div className="mb-4 text-center text-sm font-medium text-green-600">{status}</div>}
         </AuthLayout>
     );
 }

@@ -21,13 +21,13 @@ export default function VerifyEmail({ status }: { status?: string }) {
             <Head title="Verificar e-mail" />
 
             {status === 'verification-link-sent' && (
-                <div className="mb-4 text-center text-sm font-medium text-green-600">
+                <div className="auth-alert auth-alert--success">
                     Um novo link de verificação foi enviado para o endereço de e-mail fornecido durante o registro.
                 </div>
             )}
 
             <form onSubmit={submit} className="space-y-6 text-center">
-                <Button disabled={processing} variant="secondary">
+                <Button type="submit" className="w-full" disabled={processing}>
                     {processing && <LoaderCircle className="h-4 w-4 animate-spin" />}
                     Reenviar e-mail de verificação
                 </Button>

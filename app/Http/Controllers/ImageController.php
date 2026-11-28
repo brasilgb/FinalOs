@@ -48,7 +48,8 @@ class ImageController extends Controller
             }
             return redirect()->back()->with('success', 'Imagens enviadas com sucesso!');
         } catch (\Exception $e) {
-            return redirect()->back()->with('error', 'Erro ao enviar imagens: ' . $e->getMessage());
+            report($e);
+            return redirect()->back()->with('error', 'Não foi possível enviar as imagens. Tente novamente.');
         }
     }
 

@@ -25,7 +25,7 @@ export default function ForgotPassword({ status }: { status?: string }) {
         <AuthLayout title="Redefinir senha" description="Digite seu e-mail para receber um link de redefinição de senha">
             <Head title="Redefinir senha" />
 
-            {status && <div className="mb-4 text-center text-sm font-medium text-green-600">{status}</div>}
+            {status && <div className="auth-alert auth-alert--success">{status}</div>}
 
             <div className="space-y-6">
                 <form onSubmit={submit}>
@@ -39,14 +39,14 @@ export default function ForgotPassword({ status }: { status?: string }) {
                             value={data.email}
                             autoFocus
                             onChange={(e) => setData('email', e.target.value)}
-                            placeholder="email@examplo.com"
+                            placeholder="email@exemplo.com"
                         />
 
                         <InputError message={errors.email} />
                     </div>
 
                     <div className="my-6 flex items-center justify-start">
-                        <Button className="w-full" disabled={processing}>
+                        <Button type="submit" className="w-full" disabled={processing}>
                             {processing && <LoaderCircle className="h-4 w-4 animate-spin" />}
                             Enviar link de redefinição de senha
                         </Button>

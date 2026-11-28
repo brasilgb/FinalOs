@@ -117,7 +117,7 @@ class UserController extends Controller
         $request->user()->currentAccessToken()?->delete();
     
         return response()->json([
-          "message"=>"logged out"
+          "message" => "Sessão encerrada com sucesso"
         ]);
     }
 

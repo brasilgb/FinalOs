@@ -1,5 +1,5 @@
 import { type NavItem } from '@/types';
-import { Link as linkmegb, Calendar, Cog, FilePlus2, Folder, LayoutGrid, MessageSquareMore, PackagePlus, User, UserCog, Users, Users2, Wrench, Building, MessageCircleCode, Printer, Tags, CogIcon, Copyright, Monitor, Sparkles, ClipboardList, Blocks } from 'lucide-react';
+import { Link as linkAbrasil, Calendar, Cog, FilePlus2, Folder, LayoutGrid, MessageSquareMore, PackagePlus, User, UserCog, Users, Users2, Wrench, Building, MessageCircleCode, Printer, Tags, CogIcon, Copyright, Monitor, Sparkles, ClipboardList, Blocks } from 'lucide-react';
 
 const mainNavItems: NavItem[] = [
     {
@@ -129,9 +129,9 @@ const mainRegisterItems = [
 
 const footerNavItems: NavItem[] = [
     {
-        title: 'MEGB',
-        href: 'https://megb.com.br',
-        icon: linkmegb,
+        title: 'ABrasil Sistemas',
+        href: 'https://abrasilsistemas.com.br',
+        icon: linkAbrasil,
     },
 ];
 

@@ -106,7 +106,7 @@ export default function Company({ company }: any) {
                 <div className='border rounded-lg p-2'>
                     <div className="w-24 my-10">
                         <img
-                            src={`/storage/logos/${company.logo ? company.logo : "default.png"}`}
+                            src={company?.logo ? `/storage/logos/${company.logo}` : "/static/logo-default.svg"}
                             alt="Imagem de logo"
                         />
                     </div>

@@ -8,7 +8,7 @@ export default function AppFooter() {
         <footer className='w-full px-3 shadow-md border-sidebar-border/80 border-t flex items-center justify-between'>
             <div className='mx-auto h-8 flex items-center justify-between px-4 md:max-w-7xl w-full'>
                 <span className='text-xs text-gray-600 font-medium'>&copy;{moment().format('YYYY')} - {company?.companyname} - CNPJ: {maskCpfCnpj(company?.cnpj)}</span>
-                <a href="https://megb.com.br" target="_blank" className='text-xs font-semibold text-gray-600'>MEGB</a>
+                <a href="https://abrasilsistemas.com.br" target="_blank" rel="noopener noreferrer" className='text-xs font-semibold text-gray-600'>ABrasil Sistemas</a>
             </div>
         </footer>
     )

@@ -7,7 +7,7 @@ export default function AppLogo() {
         <>
             <div className="flex aspect-square size-8 items-center justify-center">
                 <img
-                    src={`/storage/logos/${company?.logo ? company?.logo : "default.png"}`}
+                    src={company?.logo ? `/storage/logos/${company.logo}` : "/static/logo-default.svg"}
                     alt="Imagem de logo"
                 />
             </div>

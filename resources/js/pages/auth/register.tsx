@@ -1,4 +1,4 @@
-import { Head, router, useForm, usePage } from '@inertiajs/react';
+import { Head, useForm } from '@inertiajs/react';
 import { LoaderCircle } from 'lucide-react';
 import { FormEventHandler } from 'react';
 
@@ -17,12 +17,6 @@ type RegisterForm = {
 };
 
 export default function Register() {
-    const { auth } = usePage().props as any;
-
-    if (auth?.userexists) {
-        return router.get(route('dashboard'));
-    }
-
     const { data, setData, post, processing, errors, reset } = useForm<Required<RegisterForm>>({
         name: '',
         email: '',
@@ -38,8 +32,8 @@ export default function Register() {
     };
 
     return (
-        <AuthLayout title="Criar uma conta" description="Digite seus dados abaixo para criar sua conta">
-            <Head title="Criar uma conta" />
+        <AuthLayout title="Primeiro acesso" description="Crie a conta de administrador do sistema">
+            <Head title="Primeiro acesso" />
             <form className="flex flex-col gap-6" onSubmit={submit}>
                 <div className="grid gap-6">
                     <div className="grid gap-2">

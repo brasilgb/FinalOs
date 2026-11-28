@@ -26,7 +26,7 @@ function ReceiptCopy({ order, company, type, receipt, checklist, qrcode }: { ord
             <div className="flex justify-between items-start mb-1.5">
                 <div className="w-12 h-12 bg-gray-200 rounded-lg flex items-center justify-center print:bg-gray-300">
                     <span className="text-xs font-bold">
-                        <img src={`/storage/logos/${company?.logo ? company?.logo : "default.png"}`} alt="" />
+                        <img src={company?.logo ? `/storage/logos/${company.logo}` : "/static/logo-default.svg"} alt="" />
                     </span>
                 </div>
                 <div className="flex-1 flex items-center justify-around gap-4 text-xs">
