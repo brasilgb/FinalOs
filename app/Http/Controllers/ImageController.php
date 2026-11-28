@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Inertia\Inertia;
-use App\Models\Image; // Assuming you have an Image model
+use App\Models\Image;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
@@ -25,7 +25,8 @@ class ImageController extends Controller
     {
 
         $request->validate([
-            'images.*' => 'required|image|mimes:jpeg,png,jpg,gif,svg|max:10000',
+            'order_id' => 'required|exists:orders,id',
+            'images.*' => 'required|image|mimes:jpeg,png,jpg,gif,svg,webp|max:10000',
         ]);
 
         $uploadedImages = [];
@@ -33,22 +34,19 @@ class ImageController extends Controller
         try {
             $storePath = public_path('storage/orders/' . $request->order_id);
             if (!file_exists($storePath)) {
-                mkdir($storePath, 0777, true);
+                mkdir($storePath, 0755, true);
             };
             if ($request->images) {
                 foreach ($request->images as $imageFile) {
                     $filename = uniqid() . '.' . $imageFile->getClientOriginalExtension();
                     $imageFile->move($storePath, $filename);
-                    $image = Image::create([
-                        'order_id' => $request->order_id, // If images belong to a product
+                    $uploadedImages[] = Image::create([
+                        'order_id' => $request->order_id,
                         'filename' => $filename,
-                        'path' => 'storage/orders/' . $request->order_id
                     ]);
-                    // dd($image);
-                    $uploadedImages[] = $image;
                 }
             }
-            return redirect()->back()->with('message', 'Imagens enviadas com sucesso!');
+            return redirect()->back()->with('success', 'Imagens enviadas com sucesso!');
         } catch (\Exception $e) {
             return redirect()->back()->with('error', 'Erro ao enviar imagens: ' . $e->getMessage());
         }
@@ -65,15 +63,15 @@ class ImageController extends Controller
     }
     
     // Delete image for id
-    public function deleteImageOrder(Image $image, $aimage)
+    public function deleteImageOrder($aimage)
     {
-        $imgorder = Image::where('id', $aimage)->first();
-        
-        $storePath = public_path('storage'. DIRECTORY_SEPARATOR .'orders' . DIRECTORY_SEPARATOR . $imgorder->order_id);
+        $imgorder = Image::findOrFail($aimage);
+
+        $storePath = public_path('storage' . DIRECTORY_SEPARATOR . 'orders' . DIRECTORY_SEPARATOR . $imgorder->order_id);
         if (file_exists($storePath . DIRECTORY_SEPARATOR . $imgorder->filename)) {
             unlink($storePath . DIRECTORY_SEPARATOR . $imgorder->filename);
         }
-        $image->where('id', $imgorder->id)->delete();
+        $imgorder->delete();
         return [
             'success' => true,
             'message' => 'Imagem deletada com sucesso!'
@@ -82,15 +80,25 @@ class ImageController extends Controller
 
     public function upload(Request $request)
     {
-        $image = base64_decode($request->filename);
-        //  dd($image);   
-        // $image = $request->file('imagem');
+        $request->validate([
+            'order_id' => 'required|exists:orders,id',
+            'filename' => 'required|string',
+        ]);
+
+        $image = base64_decode($request->filename, true);
+        if ($image === false || @getimagesizefromstring($image) === false) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Imagem inválida',
+            ], 422);
+        }
+
         $storePath = public_path('storage/orders/' . $request->order_id);
         if (!file_exists($storePath)) {
-            mkdir($storePath, 0777, true);
+            mkdir($storePath, 0755, true);
         };
-        $filename = time() . rand(1, 50) . '.' . 'png';
-        File::put('storage/orders/' . $request->order_id . '/' . $filename,  $image);
+        $filename = uniqid() . '.png';
+        File::put($storePath . DIRECTORY_SEPARATOR . $filename, $image);
         Image::create([
             'order_id' => $request->order_id,
             'filename' => $filename

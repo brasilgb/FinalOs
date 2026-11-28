@@ -16,13 +16,9 @@ class ReceiptController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(Receipt $receipt)
+    public function index()
     {
-        if (Receipt::get()->isEmpty()) {
-            Receipt::create(['id' => '1']);
-        }
-        $query = Receipt::orderBy("id", "DESC")->first();
-        $receipt = Receipt::where("id", $query->id)->first();
+        $receipt = Receipt::orderBy('id', 'DESC')->first() ?? Receipt::create([]);
 
         return Inertia::render('receipts/index', ["receipt" => $receipt]);
     }
@@ -33,12 +29,12 @@ class ReceiptController extends Controller
     {
         $data = $request->all();
         $receipt->update($data);
-        return redirect()->route('receipts.index', ['receipts' => $receipt->id])->with('success', 'Recibos editadas com sucesso');
+        return redirect()->route('receipts.index')->with('success', 'Recibos editados com sucesso');
     }
 
     public function printing($or, $tp)
     {
-        $order = Order::where('id', $or)->with('customer')->with('equipment')->first();
+        $order = Order::with(['customer', 'equipment'])->findOrFail($or);
         $company = Company::first();
         $receipt = Receipt::first();
         $checklist = Checklist::where('equipment_id', $order->equipment_id)->first('checklist');

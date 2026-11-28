@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\Company;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -24,14 +23,9 @@ class CompanyController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(Company $company)
+    public function index()
     {
-        if (Company::get()->isEmpty()) {
-            $data['id'] = '1';
-            Company::create(['id' => '1']);
-        }
-        $query = Company::orderBy("id", "DESC")->first();
-        $company = Company::where("id", $query->id)->first();
+        $company = Company::orderBy('id', 'DESC')->first() ?? Company::create([]);
 
         return Inertia::render('company/index', ["company" => $company]);
     }
@@ -41,19 +35,22 @@ class CompanyController extends Controller
      */
     public function update(Request $request, Company $company): RedirectResponse
     {
-        $data = $request->all();
+        $request->validate([
+            'logo' => $request->hasFile('logo') ? 'image|mimes:jpeg,png,jpg,gif,svg,webp|max:5000' : 'nullable',
+            'email' => 'nullable|email',
+        ]);
+
+        $data = $request->except('logo');
         $storePath = public_path('storage/logos');
-        if ($request->hasfile('logo')) {
+        if ($request->hasFile('logo')) {
             $fileName = time() . '.' . $request->logo->extension();
             $request->logo->move($storePath, $fileName);
-            if (file_exists($storePath . DIRECTORY_SEPARATOR . $company->logo && $company->logo)) {
+            if ($company->logo && file_exists($storePath . DIRECTORY_SEPARATOR . $company->logo)) {
                 unlink($storePath . DIRECTORY_SEPARATOR . $company->logo);
             }
+            $data['logo'] = $fileName;
         }
-        $data['logo'] = $request->hasfile('logo') ? $fileName : $company->logo;
-        Model::reguard();
         $company->update($data);
-        Model::unguard();
-        return redirect()->route('company.index')->with('success', 'Dados da company alterados com sucesso!');
+        return redirect()->route('company.index')->with('success', 'Dados da empresa alterados com sucesso!');
     }
 }

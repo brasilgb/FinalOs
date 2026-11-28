@@ -18,8 +18,12 @@ class RegisteredUserController extends Controller
     /**
      * Show the registration page.
      */
-    public function create(): Response
+    public function create(): Response|RedirectResponse
     {
+        if ($this->adminExists()) {
+            return to_route('login');
+        }
+
         return Inertia::render('auth/register');
     }
 
@@ -30,6 +34,10 @@ class RegisteredUserController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        if ($this->adminExists()) {
+            return to_route('login')->with('error', 'O cadastro público está desativado. Solicite acesso a um administrador.');
+        }
+
         $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|string|lowercase|email|max:255|unique:'.User::class,
@@ -49,5 +57,10 @@ class RegisteredUserController extends Controller
         Auth::login($user);
 
         return to_route('dashboard');
+    }
+
+    private function adminExists(): bool
+    {
+        return User::where('roles', 1)->exists();
     }
 }

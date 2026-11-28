@@ -49,8 +49,6 @@ class BrandController extends Controller
     public function store(BrandRequest $request): RedirectResponse
     {
         $data = $request->all();
-        $request->validated();
-        $data['id'] = Brand::exists() ? Brand::latest()->first()->id + 1 : 1;
         Brand::create($data);
         return redirect()->route('register-brands.index')->with('success', 'Marca cadastrada com sucesso');
     }
@@ -77,7 +75,6 @@ class BrandController extends Controller
     public function update(BrandRequest $request, Brand $brand): RedirectResponse
     {
         $data = $request->all();
-        $request->validated();
         $brand->update($data);
         return redirect()->route('register-brands.index')->with('success', 'Marca editada com sucesso');
     }

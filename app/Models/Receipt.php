@@ -2,9 +2,16 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasManualId;
 use Illuminate\Database\Eloquent\Model;
 
 class Receipt extends Model
 {
-    protected $guarded = [ 'id' ];
+    use HasManualId;
+
+    protected $fillable = [
+        'receivingequipment',
+        'equipmentdelivery',
+        'budgetissuance',
+    ];
 }

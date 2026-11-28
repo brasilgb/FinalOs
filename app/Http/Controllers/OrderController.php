@@ -20,12 +20,12 @@ class OrderController extends Controller
     public function allOrder()
     {
         $dashData = [
-            'numorder' => count(Order::get()),
-            'numabertas' => count(Order::where('service_status', 1)->get()), // aberta
-            'numgerados' => count(Order::where('service_status', 3)->get()), // orc. gerado
-            'numaprovados' => count(Order::where('service_status', 4)->get()), // orc. aprovado
-            'numconcluidosca' => count(Order::where('service_status', 6)->get()), // concluido cli nao avisado
-            'numconcluidoscn' => count(Order::where('service_status', 7)->get()), // concluido cli avisado
+            'numorder' => Order::count(),
+            'numabertas' => Order::where('service_status', 1)->count(), // aberta
+            'numgerados' => Order::where('service_status', 3)->count(), // orc. gerado
+            'numaprovados' => Order::where('service_status', 4)->count(), // orc. aprovado
+            'numconcluidosca' => Order::where('service_status', 6)->count(), // concluido cli nao avisado
+            'numconcluidoscn' => Order::where('service_status', 7)->count(), // concluido cli avisado
         ];
         return [
             'success' => true,
@@ -36,7 +36,7 @@ class OrderController extends Controller
     // Display and linting order for id
     public function getOrder($order)
     {
-        $query = Order::where('id', $order)->with('customer')->with('equipment')->get();
+        $query = Order::where('id', $order)->with(['customer', 'equipment'])->get();
         return [
             'success' => true,
             'result' => $query
@@ -58,8 +58,8 @@ class OrderController extends Controller
      */
     public function index(Request $request)
     {
-        $status = $request->get('status');
-        $search = $request->get('q');
+        $status = (int) $request->get('status');
+        $search = trim((string) $request->get('q'));
         $customer = $request->get('cl');
 
         $startDate = Carbon::now()->subDays(7)->startOfDay();
@@ -72,21 +72,29 @@ class OrderController extends Controller
         $query = Order::orderBy('id', 'DESC');
         if ($status) {
             if ($status > 10) {
+                // 999 = ordens entregues aguardando feedback
                 $query->where('service_status', 8)
-                    ->whereBetween('delivery_date', [$startDate, $endDate])
-                    ->get('id');
+                    ->whereBetween('delivery_date', [$startDate, $endDate]);
             } else {
                 $query->where('service_status', $status);
             }
         }
-        if ($customer) {
-            $query->where('customer_id', $customer);
+        if ($customer && ctype_digit((string) $customer)) {
+            $query->where('customer_id', (int) $customer);
         }
-        if ($search) {
-            $query = Order::where(function ($query) use ($search) {
-                $query->where('id', $search);
-            })->orWhereHas('customer', function ($query) use ($search) {
-                $query->where('name', 'like', "%$search%");
+        if ($search !== '') {
+            // aceita "#123" ou "123" como número da ordem
+            $orderNumber = ltrim($search, '#');
+            $like = '%' . $search . '%';
+
+            $query->where(function ($query) use ($search, $orderNumber, $like) {
+                if (ctype_digit($orderNumber)) {
+                    $query->orWhere('id', (int) $orderNumber);
+                }
+                $query->orWhere('model', 'like', $like)
+                    ->orWhere('defect', 'like', $like)
+                    ->orWhereHas('equipment', fn ($q) => $q->where('equipment', 'like', $like))
+                    ->orWhereHas('customer', fn ($q) => $q->search($search));
             });
         }
         $orders = $query->with('equipment')->with('customer')->paginate(11)->withQueryString();
@@ -96,7 +104,10 @@ class OrderController extends Controller
         return Inertia::render('orders/index', [
             'orders' => $orders,
             'whats' => $whats,
-            'trintadias' => $trintadias
+            'trintadias' => $trintadias,
+            'filteredCustomer' => $customer && ctype_digit((string) $customer)
+                ? Customer::find((int) $customer, ['id', 'name', 'cpf'])
+                : null,
         ]);
     }
 
@@ -116,8 +127,7 @@ class OrderController extends Controller
     public function store(OrderRequest $request): RedirectResponse
     {
         $data = $request->all();
-        $request->validated();
-        $data['id'] = Order::exists() ? Order::latest()->first()->id + 1 : 1;
+        $data['service_status'] = $data['service_status'] ?? 1;
         Order::create($data);
         return redirect()->route('orders.index')->with('success',  'Ordem cadastrada com sucesso');
     }
@@ -129,7 +139,7 @@ class OrderController extends Controller
     {
         $equipments = Equipment::get();
         $customers = Customer::get();
-        $technicals = User::where('roles', 3)->orWhere('roles', 1)->where('is_active', 1)->get();
+        $technicals = User::whereIn('roles', [1, 3])->where('is_active', 1)->get();
         return Inertia::render('orders/edit-order', ['order' => $order, 'customers' => $customers, 'technicals' => $technicals, 'equipments' => $equipments]);
     }
 
@@ -146,9 +156,16 @@ class OrderController extends Controller
      */
     public function update(OrderRequest $request, Order $order): RedirectResponse
     {
-        $data = $request->all();
-        $request->validated();
-        // $data['delivery_date'] = $data['service_status'] === 8 ? date(now()) : '';
+        $data = $request->except('delivery_date');
+
+        // Registra a data de entrega somente quando a ordem passa para "Entregue" (8)
+        $newStatus = (int) ($data['service_status'] ?? $order->service_status);
+        if ($newStatus === 8 && (int) $order->service_status !== 8) {
+            $data['delivery_date'] = now();
+        } elseif ($newStatus !== 8) {
+            $data['delivery_date'] = null;
+        }
+
         $order->update($data);
         return redirect()->route('orders.show', ['order' => $order->id])->with('success', 'Ordem atualizada com sucesso');
     }
@@ -162,13 +179,14 @@ class OrderController extends Controller
         return redirect()->route('orders.index')->with('success', 'Ordem excluída com sucesso');
     }
 
-    public function getFeedback(Request $request)
+    public function getFeedback(Request $request): RedirectResponse
     {
-        $feedback = $request->get('feedback');
-        $orderid = $request->get('orderid');
-        Order::where('id', $orderid)->update(['feedback' => $feedback]);
-        response()->json([
-            "success" => true
+        $validated = $request->validate([
+            'orderid' => 'required|exists:orders,id',
+            'feedback' => 'required|boolean',
         ]);
+        Order::where('id', $validated['orderid'])->update(['feedback' => $validated['feedback']]);
+
+        return redirect()->back()->with('success', 'Feedback atualizado com sucesso');
     }
 }

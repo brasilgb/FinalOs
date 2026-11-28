@@ -7,8 +7,6 @@ use App\Models\WhatsappMessage;
 use App\Models\Message;
 use App\Models\Company;
 use App\Models\Other;
-use App\Models\Equipment;
-use App\Models\Customer;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -52,17 +50,16 @@ class HandleInertiaRequests extends Middleware
                 'message' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),
             ],
-            'company' => Company::first(['shortname', 'logo', 'companyname', 'cnpj']),
-            'whatsapp' => WhatsappMessage::first(),
-            'othersetting' => Other::first(['navigation', 'budget']),
-            'notifications' => Message::where('status', '0')->count(),
-            'equipments' => Equipment::get(),
-            'customers' => Customer::get(),
-            'technicals' => User::where('roles', 3)->orWhere('roles', 1)->where('is_active', 1)->get(['id', 'name']),
+            'company' => fn () => Company::first(['shortname', 'logo', 'companyname', 'cnpj']),
+            'whatsapp' => fn () => WhatsappMessage::first(),
+            'othersetting' => fn () => Other::first(['navigation', 'budget']),
+            'notifications' => fn () => $request->user()
+                ? Message::where('recipient_id', $request->user()->id)->where('status', 0)->count()
+                : 0,
             'name' => config('app.name'),
             'quote' => ['message' => trim($message), 'author' => trim($author)],
             'auth' => [
-                'userexists' => User::where('roles', 1)->count() > 0,
+                'userexists' => fn () => User::where('roles', 1)->exists(),
                 'user' => $request->user(),
             ],
             'ziggy' => fn (): array => [

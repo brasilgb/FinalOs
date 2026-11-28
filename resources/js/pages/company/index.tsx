@@ -62,7 +62,9 @@ export default function Company({ company }: any) {
             whatsapp: data?.whatsapp,
             site: data?.site,
             email: data?.email,
+        }, {
             preserveScroll: true,
+            forceFormData: true,
         })
     }
 

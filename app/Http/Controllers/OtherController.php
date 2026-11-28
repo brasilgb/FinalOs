@@ -14,11 +14,7 @@ class OtherController extends Controller
 {
     public function index()
     {
-        if (Other::get()->isEmpty()) {
-            Other::create(['id' => '1']);
-        }
-        $query = Other::orderBy("id", "DESC")->first();
-        $othersettings = Other::where("id", $query->id)->first();
+        $othersettings = Other::orderBy('id', 'DESC')->first() ?? Other::create([]);
         $customers = Customer::get(["id", "name", "cpf", "email"]);
         $orders = Order::get();
         $company = Company::first();
@@ -32,6 +28,6 @@ class OtherController extends Controller
     {
         $data = $request->all();
         $other->update($data);
-        return redirect()->route('other-settings.index', ['other' => $other->id])->with('success', 'Configurações alteradas com sucesso');
+        return redirect()->route('other-settings.index')->with('success', 'Configurações alteradas com sucesso');
     }
 }

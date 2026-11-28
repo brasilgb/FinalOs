@@ -13,13 +13,9 @@ class WhatsappMessageController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(WhatsappMessage $whatsappmessage)
+    public function index()
     {
-        if (WhatsappMessage::get()->isEmpty()) {
-            WhatsappMessage::create(['id' => '1']);
-        }
-        $query = WhatsappMessage::orderBy("id", "DESC")->first();
-        $whatsappmessage = WhatsappMessage::where("id", $query->id)->first();
+        $whatsappmessage = WhatsappMessage::orderBy('id', 'DESC')->first() ?? WhatsappMessage::create([]);
 
         return Inertia::render('whatsapp-message/index', ["whatsappmessage" => $whatsappmessage]);
     }
@@ -28,6 +24,6 @@ class WhatsappMessageController extends Controller
     {
         $data = $request->all();
         $whatsappmessage->update($data);
-        return redirect()->route('whatsapp-message.index', ['whatsappmessage' => $whatsappmessage->id])->with('success', 'Mensagens do WhatsApp editadas com sucesso');
+        return redirect()->route('whatsapp-message.index')->with('success', 'Mensagens do WhatsApp editadas com sucesso');
     }
 }

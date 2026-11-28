@@ -14,7 +14,6 @@ import InputError from "@/components/input-error";
 import AlertSuccess from "@/components/app-alert-success";
 import { useEffect, useState } from "react";
 import { maskMoney, maskMoneyDot } from "@/Utils/mask";
-import moment from "moment";
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
@@ -87,11 +86,7 @@ export default function EditOrder({ customers, order, technicals, equipments }: 
         setData((data: any) => ({ ...data, service_value: maskMoneyDot(data?.service_value) }));
         const serviceCost = parseFloat(data?.parts_value) + parseFloat(data?.service_value);
         setData((data: any) => ({ ...data, service_cost: serviceCost.toFixed(2) }));
-        if (data.service_status == 8) {
-            setData((data: any) => ({ ...data, delivery_date: moment().format('YYYY-MM-DD HH:mm:ss') }));
-        }
-
-    }, [data.parts_value, data.service_value, data.budget_value, data.delivery_date, data.service_status]);
+    }, [data.parts_value, data.service_value, data.budget_value]);
 
     const changeCustomer = (selected: any) => {
         setData('customer_id', selected?.value || '');

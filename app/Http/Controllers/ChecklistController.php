@@ -41,8 +41,6 @@ class ChecklistController extends Controller
     public function store(ChecklistRequest $request): RedirectResponse
     {
         $data = $request->all();
-        $request->validated();
-        $data['id'] = Checklist::exists() ? Checklist::latest()->first()->id + 1 : 1;
         Checklist::create($data);
         return redirect()->route('register-checklists.index')->with('success', 'Checklist cadastrado com sucesso');
     }
@@ -69,7 +67,6 @@ class ChecklistController extends Controller
     public function update(ChecklistRequest $request, Checklist $checklist): RedirectResponse
     {
         $data = $request->all();
-        $request->validated();
         $checklist->update($data);
         return redirect()->route('register-checklists.index')->with('success', 'Checklist editado com sucesso');
     }

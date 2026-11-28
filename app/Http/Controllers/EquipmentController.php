@@ -39,8 +39,6 @@ class EquipmentController extends Controller
     public function store(EquipmentRequest $request): RedirectResponse
     {
         $data = $request->all();
-        $request->validated();
-        $data['id'] = Equipment::exists() ? Equipment::latest()->first()->id + 1 : 1;
         Equipment::create($data);
         return redirect()->route('register-equipments.index')->with('success', 'Equipamento cadastrado com sucesso');
     }
@@ -67,7 +65,6 @@ class EquipmentController extends Controller
     public function update(EquipmentRequest $request, Equipment $equipment)
     {
         $data = $request->all();
-        $request->validated();
         $equipment->update($data);
         return redirect()->route('register-equipments.index')->with('success', 'Marca editada com sucesso');
     }

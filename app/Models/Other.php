@@ -6,5 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class Other extends Model
 {
-    //
+    protected $fillable = [
+        'navigation',
+        'budget',
+    ];
 }

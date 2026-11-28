@@ -2,9 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasManualId;
 use Illuminate\Database\Eloquent\Model;
 
 class WhatsappMessage extends Model
 {
-    protected $guarded = [ 'id' ];
+    use HasManualId;
+
+    protected $fillable = [
+        'generatedbudget',
+        'servicecompleted',
+    ];
 }

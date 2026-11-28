@@ -18,7 +18,7 @@ class ScheduleController extends Controller
      */
     public function index(Request $request)
     {
-        $search = $request->get('q');
+        $search = trim((string) $request->get('q'));
         $sdate = $request->get('dt');
         $status = $request->get('st');
         $clid = $request->get('cl');
@@ -29,24 +29,23 @@ class ScheduleController extends Controller
             $query->whereDate('schedules', $sdate);
         }
         if ($status) {
-            $query->where('status', 'like', "%$status%");
+            $query->where('status', $status);
         }
-        if ($clid) {
-            $query->where('customer_id', 'like', "%$clid%");
+        if ($clid && ctype_digit((string) $clid)) {
+            $query->where('customer_id', (int) $clid);
         }
-        if ($search) {
-            $query = Schedule::where(function ($query) use ($search) {
-                $query->where('id', 'like', "%$search%")
-                    ->orWhere('service', 'like', "%$search%");
-            })
-                ->orWhereHas('customer', function ($query) use ($search) {
-                    $query->where('name', 'like', "%$search%");
-                })
-                ->orWhereHas('user', function ($query) use ($search) {
-                    $query->where('name', 'like', "%$search%");
-                });
-        } 
-        $schedules = $query->with('user')->with('customer')->paginate(12);
+        if ($search !== '') {
+            $like = '%' . $search . '%';
+            $query->where(function ($query) use ($search, $like) {
+                if (ctype_digit($search)) {
+                    $query->orWhere('id', (int) $search);
+                }
+                $query->orWhere('service', 'like', $like)
+                    ->orWhereHas('customer', fn ($q) => $q->search($search))
+                    ->orWhereHas('user', fn ($q) => $q->where('name', 'like', $like));
+            });
+        }
+        $schedules = $query->with(['user', 'customer'])->paginate(12)->withQueryString();
         
         return Inertia::render('schedules/index', [
             'schedules' => $schedules,
@@ -59,7 +58,7 @@ class ScheduleController extends Controller
     public function create()
     {
         $customers = Customer::get();
-        $technicals = User::where('roles', 3)->orWhere('roles', 1)->where('is_active', 1)->get();
+        $technicals = User::whereIn('roles', [1, 3])->where('is_active', 1)->get();
         return Inertia::render('schedules/create-schedule', ['customers' => $customers, 'technicals' => $technicals]);
     }
 
@@ -69,8 +68,6 @@ class ScheduleController extends Controller
     public function store(ScheduleRequest $request): RedirectResponse
     {
         $data = $request->all();
-        $request->validated();
-        $data['id'] = Schedule::exists() ? Schedule::latest()->first()->id + 1 : 1;
         Schedule::create($data);
         return redirect()->route('schedules.index')->with('success', 'Agenda cadastrada com sucesso');
     }
@@ -81,7 +78,7 @@ class ScheduleController extends Controller
     public function show(Schedule $schedule)
     {
         $customers = Customer::get();
-        $technicals = User::where('roles', 3)->orWhere('roles', 1)->where('is_active', 1)->get();
+        $technicals = User::whereIn('roles', [1, 3])->where('is_active', 1)->get();
         return Inertia::render('schedules/edit-schedule', ['schedule' => $schedule, 'customers' => $customers, 'technicals' => $technicals]);
     }
  
@@ -99,7 +96,6 @@ class ScheduleController extends Controller
     public function update(ScheduleRequest $request, Schedule $schedule): RedirectResponse
     {
         $data = $request->all();
-        $request->validated();
         $schedule->update($data);
         return redirect()->route('schedules.show', ['schedule' => $schedule->id])->with('success', 'Agenda editada com sucesso');
     }

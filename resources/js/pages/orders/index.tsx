@@ -35,9 +35,10 @@ const breadcrumbs: BreadcrumbItem[] = [
     },
 ];
 
-export default function Orders({ orders, whats, trintadias }: any) {
+export default function Orders({ orders, whats, trintadias, filteredCustomer }: any) {
     const { flash, ziggy } = usePage().props as any;
-    const { cl, init } = (ziggy as any).query
+    const { cl, init, q, status } = (ziggy as any).query
+    const hasFilters = Boolean(cl || q || status);
 
     const stylesOrderStatus = (value: any) => {
         switch (value) {
@@ -60,9 +61,9 @@ export default function Orders({ orders, whats, trintadias }: any) {
         }
     };
 
-    const handleFeedbackCheck = (value: number, id: number) => {
-        const newValue = value === 1 ? 0 : 1;
-        router.get(route('orders.feedback', { "feedback": newValue, "orderid": id }))
+    const handleFeedbackCheck = (value: number | boolean, id: number) => {
+        const newValue = Number(value) === 1 ? 0 : 1;
+        router.patch(route('orders.feedback'), { feedback: newValue, orderid: id }, { preserveScroll: true, preserveState: true });
     }
 
     return (
@@ -81,7 +82,7 @@ export default function Orders({ orders, whats, trintadias }: any) {
 
             <div className='flex items-center justify-between p-4'>
                 <div>
-                    <InputSearch placeholder="Buscar ordem" url="orders.index" />
+                    <InputSearch placeholder="Nº da ordem, cliente, CPF/CNPJ, telefone..." url="orders.index" />
                 </div>
                 <div>
                     <SelectFilter />
@@ -97,6 +98,22 @@ export default function Orders({ orders, whats, trintadias }: any) {
                     </Button>
                 </div>
             </div>
+
+            {hasFilters && (
+                <div className='flex flex-wrap items-center gap-2 px-4 text-sm text-muted-foreground'>
+                    {filteredCustomer && (
+                        <span>
+                            Ordens do cliente <strong className='text-foreground'>{filteredCustomer.name}</strong>
+                            {filteredCustomer.cpf ? ` (${filteredCustomer.cpf})` : ''}
+                        </span>
+                    )}
+                    {q && <span>Busca: <strong className='text-foreground'>{q}</strong></span>}
+                    <span>· {orders?.total ?? 0} resultado(s)</span>
+                    <Button variant={'link'} size={'sm'} className='h-auto p-0' asChild>
+                        <Link href={route('orders.index')}>Limpar filtros</Link>
+                    </Button>
+                </div>
+            )}
 
             <div className='p-4'>
                 <div className='border rounded-lg'>
@@ -136,7 +153,7 @@ export default function Orders({ orders, whats, trintadias }: any) {
                                         <TableCell>
                                             {trintadias.filter((or: any) => or.id === order.id).length > 0 && (
                                                 <Switch
-                                                    checked={order.feedback}
+                                                    checked={Number(order.feedback) === 1}
                                                     onCheckedChange={() => handleFeedbackCheck(order.feedback, order.id)}
                                                 />
                                             )}

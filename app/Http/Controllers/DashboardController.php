@@ -21,11 +21,11 @@ class DashboardController extends Controller
         $endDate = Carbon::now()->subDays(4)->endOfDay();
 
         $acount = [
-            'numuser' => count(User::get()),
-            'numcust' => count(Customer::get()),
-            'numorde' => count(Order::get()),
-            'numshed' => count(Schedule::get()),
-            'nummess' => count(Message::get()),
+            'numuser' => User::count(),
+            'numcust' => Customer::count(),
+            'numorde' => Order::count(),
+            'numshed' => Schedule::count(),
+            'nummess' => Message::count(),
         ];
         $orders = [
             'agendados' => Schedule::where('status', 1)->get('id'),
@@ -36,6 +36,7 @@ class DashboardController extends Controller
 
             'trintadias' => Order::where('service_status', 8)
                 ->whereBetween('delivery_date', [$startDate, $endDate])
+                ->with('customer')
                 ->get()
         ];
         $chartequipments = Order::select(
@@ -44,10 +45,10 @@ class DashboardController extends Controller
             DB::raw('SUM(CASE WHEN equipment_id = 2 THEN 1 ELSE 0 END) as desktop_count'),
             DB::raw('SUM(CASE WHEN equipment_id = 3 THEN 1 ELSE 0 END) as notebook_count')
         )
+            ->where('created_at', '>=', Carbon::now()->subDays(90)->startOfDay())
             ->groupBy('date')
             ->orderBy('date', 'desc')
             ->get();
-        // $chartequipments = response()->json($cequipments);
         return Inertia::render('dashboard/index', ['orders' => $orders, 'acount' => $acount, 'chartequipments' => $chartequipments]);
     }
 }

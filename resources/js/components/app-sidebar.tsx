@@ -3,11 +3,12 @@ import { NavMain } from '@/components/nav-main';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { Link, usePage } from '@inertiajs/react';
 import AppLogo from './app-logo';
+import { isAdmin } from '@/lib/utils';
 import NavMainCollapsible from './nav-main-collapsible';
 import { footerNavItems, mainConfItems, mainNavItems, mainRegisterItems, mainUserItems } from '@/Utils/navLinks';
 
 export function AppSidebar() {
-    const { othersetting } = usePage().props as any;
+    const { othersetting, auth } = usePage().props as any;
 
     return (
         <Sidebar collapsible="icon" variant="inset">
@@ -37,7 +38,7 @@ export function AppSidebar() {
                         </div> : ''
                     }
 
-                    <NavMain items={mainUserItems} />
+                    {isAdmin(auth?.user) && <NavMain items={mainUserItems} />}
 
                 </SidebarGroup>
             </SidebarContent>

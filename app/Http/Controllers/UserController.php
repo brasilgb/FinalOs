@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\UserRequest;
 use App\Models\User;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -40,13 +39,9 @@ class UserController extends Controller
      */
     public function store(UserRequest $request): RedirectResponse
     {
-        $data = $request->all();
-        $request->validated();
-        $data['id'] = User::exists() ? User::latest()->first()->id + 1 : 1;
+        $data = $request->except(['is_root', 'password_confirmation']);
         $data['password'] = Hash::make($request->password);
-        Model::reguard();
         User::create($data);
-        Model::unguard();
         return redirect()->route('users.index')->with('success', 'Usuário cadastrado com sucesso');
     }
 
@@ -71,20 +66,26 @@ class UserController extends Controller
      */
     public function update(UserRequest $request, User $user): RedirectResponse
     {
-        $data = $request->all();
-        $request->validated();
-        $data['password'] = $request->password ? Hash::make($request->password) : $user->password;
-        Model::reguard();
+        $data = $request->except(['is_root', 'password', 'password_confirmation']);
+        if ($request->filled('password')) {
+            $data['password'] = Hash::make($request->password);
+        }
+        // impede o usuário de remover o próprio acesso de administrador ou se desativar
+        if ((int) $user->id === (int) $request->user()->id) {
+            unset($data['roles'], $data['is_active']);
+        }
         $user->update($data);
-        Model::unguard();
         return redirect()->route('users.show', ['user' => $user->id])->with('success', 'Usuário editado com sucesso');
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(User $user)
+    public function destroy(Request $request, User $user)
     {
+        if ((int) $user->id === (int) $request->user()->id || $user->is_root) {
+            return redirect()->route('users.index')->with('error', 'Este usuário não pode ser excluído.');
+        }
         $user->delete();
         return redirect()->route('users.index')->with('success', 'Usuário excluido com sucesso!');
     }
@@ -96,7 +97,7 @@ class UserController extends Controller
             'password' => 'required|min:8'
         ]);
         $user = User::where('email', $loginUserData['email'])->first();
-        if (!$user || !Hash::check($loginUserData['password'], $user->password)) {
+        if (!$user || !$user->is_active || !Hash::check($loginUserData['password'], $user->password)) {
             return response()->json([
                 'success' => false,
                 "result" => []
@@ -111,8 +112,9 @@ class UserController extends Controller
         ]);
     }
     
-    public function logoutuser(){
-        auth()->user()->tokens()->delete();
+    public function logoutuser(Request $request)
+    {
+        $request->user()->currentAccessToken()?->delete();
     
         return response()->json([
           "message"=>"logged out"

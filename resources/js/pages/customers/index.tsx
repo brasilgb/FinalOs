@@ -51,7 +51,7 @@ export default function Customers({ customers }: any) {
 
       <div className='flex items-center justify-between p-4'>
         <div>
-          <InputSearch placeholder="Buscar cliente" url="customers.index" />
+          <InputSearch placeholder="Nome, CPF/CNPJ, telefone ou e-mail" url="customers.index" />
         </div>
         <div>
           <Button variant={'default'} asChild>

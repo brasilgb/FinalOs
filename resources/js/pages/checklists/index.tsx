@@ -50,7 +50,7 @@ export default function CheckList({ equipments, checklists }: any) {
       </div>
       <div className='flex items-center justify-between p-4'>
         <div>
-          <InputSearch placeholder="Buscar equipamento" url="register-checklists.index" />
+          <InputSearch placeholder="Buscar checklist" url="register-checklists.index" />
         </div>
         <div>
           <CreateChecklist equipments={equipments} />

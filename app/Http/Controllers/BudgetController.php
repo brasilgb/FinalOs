@@ -17,28 +17,33 @@ class BudgetController extends Controller
 
     public function getOrcamentos(Request $request)
     {
-        if (!$request->marca && !$request->modelo) {
-            $orcamento = Budget::where('servico', $request->servico)->first();
-            $marcas = [];
-            $modelos = [];
-        } else {
-            $orcamento = Budget::where('servico', $request->servico)->where('brand', $request->brand)->where('eqmodel', $request->eqmodel)->first();
-            $marcas    = Brand::where('id', $request->brand)->first();
-            $modelos   = EQModel::where('id', $request->eqmodel)->first();
+        $query = Budget::with(['service', 'brand', 'eqmodel'])
+            ->where('service_id', $request->servico);
+
+        if ($request->brand || $request->eqmodel) {
+            $query->where('brand_id', $request->brand)->where('eqmodel_id', $request->eqmodel);
         }
 
-        $servicos  = Service::where('id', $request->servico)->first();
+        $orcamento = $query->first();
+
+        if (!$orcamento) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Nenhum orçamento encontrado para os dados informados',
+                'data' => null,
+            ], 404);
+        }
 
         return response()->json([
             'status' => true,
             'data' => [
-                "id" =>  $orcamento->id,
-                "servico" =>  $servicos->servico,
-                "marca" =>  $marcas ? $marcas->marca : null,
-                "modelo" =>  $modelos ? $modelos->modelo : null,
-                "descricao" =>  $orcamento->descricao,
-                "valor" =>  $orcamento->valor,
-                "created_at" =>  $orcamento->created_at,
+                "id" => $orcamento->id,
+                "servico" => $orcamento->service?->service,
+                "marca" => $orcamento->brand?->brand,
+                "modelo" => $orcamento->eqmodel?->model,
+                "descricao" => $orcamento->description,
+                "valor" => $orcamento->value,
+                "created_at" => $orcamento->created_at,
             ],
         ], 200);
     }
@@ -46,12 +51,15 @@ class BudgetController extends Controller
     /**
      * Display a listing of the resource.
      */
-public function index(Request $request)
+    public function index(Request $request)
     {
         $search = $request->get('q');
         $query = Budget::with('brand')->with('eqmodel')->with('service')->orderBy('id', 'DESC');
         if ($search) {
-            $query->where('title', 'like', '%' . $search . '%');
+            $query->where(function ($q) use ($search) {
+                $q->where('description', 'like', '%' . $search . '%')
+                    ->orWhereHas('service', fn ($s) => $s->where('service', 'like', '%' . $search . '%'));
+            });
         }
         $budgets = $query->paginate(12)->withQueryString();
         $brands = Brand::get();
@@ -74,8 +82,6 @@ public function index(Request $request)
     public function store(BudgetsRequest $request): RedirectResponse
     {
         $data = $request->all();
-        $request->validated();
-        $data['id'] = Budget::exists() ? Budget::latest()->first()->id + 1 : 1;
         Budget::create($data);
         return redirect()->route('register-budgets.index')->with('success', 'Orçamento cadastrado com sucesso');
     }
@@ -102,7 +108,6 @@ public function index(Request $request)
     public function update(BudgetsRequest $request, Budget $budget): RedirectResponse
     {
         $data = $request->all();
-        $request->validated();
         $budget->update($data);
         return redirect()->route('register-budgets.index')->with('success', 'Orçamento editado com sucesso');
     }

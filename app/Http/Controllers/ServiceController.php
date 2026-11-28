@@ -15,8 +15,8 @@ class ServiceController extends Controller
 
     public function getServices(Request $request)
     {
-        $equipments = Equipment::where('equipment', $request->equipment)->first()->id;
-        $services = Service::where('equipment_id', $equipments)->get();
+        $equipment = Equipment::where('equipment', $request->equipment)->first();
+        $services = $equipment ? Service::where('equipment_id', $equipment->id)->get() : collect();
         return response()->json([
             "success" => true,
             "data" => $services
@@ -52,8 +52,6 @@ class ServiceController extends Controller
     public function store(ServiceRequest $request): RedirectResponse
     {
         $data = $request->all();
-        $request->validated();
-        $data['id'] = Service::exists() ? Service::latest()->first()->id + 1 : 1;
         Service::create($data);
         return redirect()->route('register-services.index')->with('success', 'Serviço cadastrado com sucesso');
     }
@@ -80,7 +78,6 @@ class ServiceController extends Controller
     public function update(ServiceRequest $request, Service $service): RedirectResponse
     {
         $data = $request->all();
-        $request->validated();
         $service->update($data);
         return redirect()->route('register-services.index')->with('success', 'Serviço editado com sucesso');
     }

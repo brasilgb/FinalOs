@@ -10,29 +10,31 @@ import {
     SelectValue,
 } from "@/components/ui/select"
 import { statusServico } from "@/Utils/dataSelect"
-import { useForm, usePage } from "@inertiajs/react";
+import { router, usePage } from "@inertiajs/react";
 
 export default function SelectFilter() {
     const { ziggy } = usePage().props as any;
-    const { status } = (ziggy as any).query
+    const { status, q, cl } = (ziggy as any).query ?? {};
 
-    const { data, get } = useForm({
-        statusorder: status || '',
-    });
+    function handleSubmit(value: string) {
+        // mantém a busca e o cliente filtrado; "0" remove o filtro de status
+        const params: Record<string, string> = {};
+        if (q) params.q = q;
+        if (cl) params.cl = cl;
+        if (value !== "0") params.status = value;
 
-    function handleSubmit(value: any) {
-        console.log("Selected status:", value);
-        get(route('orders.index', { "status": `${value}` }));
+        router.get(route('orders.index'), params, { preserveScroll: true });
     }
 
     return (
         <div className="flex items-center space-x-2">
-            <Select defaultValue={`${data.statusorder}`} value={`${data.statusorder}`} onValueChange={(value) => handleSubmit(value)}>
+            <Select value={status ? `${status}` : undefined} onValueChange={(value) => handleSubmit(value)}>
                 <SelectTrigger className="w-full">
                     <SelectValue placeholder="Filtrar ordem por status" />
                 </SelectTrigger>
                 <SelectContent>
                     <SelectGroup>
+                        <SelectItem value="0">Todas as ordens</SelectItem>
                         <SelectLabel>Feedback</SelectLabel>
                         <SelectItem value="999">Listar Feedback</SelectItem>
                         <SelectLabel>Status</SelectLabel>

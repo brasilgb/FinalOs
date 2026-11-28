@@ -6,7 +6,6 @@ use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\EQModelController;
 use App\Http\Controllers\ImageController;
-use App\Http\Controllers\ModelController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\UserController;
@@ -24,29 +23,32 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::get('/ordercli/{customer}', [OrderController::class, 'getOrderCli'])->name('ordercli');
-Route::get('/allorder', [OrderController::class, 'allOrder'])->name('allorder');
-Route::get('/order/{order}', [OrderController::class, 'getOrder'])->name('order');
+Route::post('/loginuser', [UserController::class, 'loginuser'])->middleware('throttle:10,1')->name('loginuser');
 
-Route::get('/clientes', [CustomerController::class, 'getClientes']);
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/ordercli/{customer}', [OrderController::class, 'getOrderCli'])->name('ordercli');
+    Route::get('/allorder', [OrderController::class, 'allOrder'])->name('allorder');
+    Route::get('/order/{order}', [OrderController::class, 'getOrder'])->name('order');
 
-Route::post('/orcamentos', [BudgetController::class, 'getOrcamentos']);
+    Route::get('/clientes', [CustomerController::class, 'getClientes']);
 
-Route::post('/services', [ServiceController::class, 'getServices']);
+    Route::post('/orcamentos', [BudgetController::class, 'getOrcamentos']);
 
-Route::get('/brands', [BrandController::class, 'getBrands']);
+    Route::post('/services', [ServiceController::class, 'getServices']);
 
-Route::post('/models', [EQModelController::class, 'getModels']);
+    Route::get('/brands', [BrandController::class, 'getBrands']);
 
-Route::get('/empresa', [CompanyController::class, 'getEmpresaInfo']);
+    Route::post('/models', [EQModelController::class, 'getModels']);
 
-Route::delete('/deleteimage/{aimage}', [ImageController::class, 'deleteImageOrder'])->name('deleteimage');
-Route::get('/images/{order}', [ImageController::class, 'getImages'])->name('images');
-Route::post('/upload', [ImageController::class, 'upload'])->name('upload');
+    Route::get('/empresa', [CompanyController::class, 'getEmpresaInfo']);
 
-Route::post('/loginuser', [UserController::class, 'loginuser'])->name('loginuser');
-Route::get('/logoutuser', [UserController::class, 'logoutuser'])->name('logoutuser');
+    Route::delete('/deleteimage/{aimage}', [ImageController::class, 'deleteImageOrder'])->name('deleteimage');
+    Route::get('/images/{order}', [ImageController::class, 'getImages'])->name('images');
+    Route::post('/upload', [ImageController::class, 'upload'])->name('upload');
 
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
+    Route::get('/logoutuser', [UserController::class, 'logoutuser'])->name('logoutuser');
+
+    Route::get('/user', function (Request $request) {
+        return $request->user();
+    });
+});

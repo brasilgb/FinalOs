@@ -51,8 +51,6 @@ class EQModelController extends Controller
     public function store(EQModelRequest $request): RedirectResponse
     {
         $data = $request->all();
-        $request->validated();
-        $data['id'] = EQModel::exists() ? EQModel::latest()->first()->id + 1 : 1;
         EQModel::create($data);
         return redirect()->route('register-models.index')->with('success', 'Modelo cadastrado com sucesso');
     }
@@ -79,7 +77,6 @@ class EQModelController extends Controller
     public function update(EQModelRequest $request, EQModel $eQModel): RedirectResponse
     {
         $data = $request->all();
-        $request->validated();
         $eQModel->update($data);
         return redirect()->route('register-models.index')->with('success', 'Modelo editado com sucesso');
     }

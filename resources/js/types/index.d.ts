@@ -28,7 +28,8 @@ export interface SharedData {
     auth: Auth;
     ziggy: Config & { location: string };
     sidebarOpen: boolean;
-    othersettings: {budget: boolean, navigation: boolean}
+    othersetting: { budget: boolean; navigation: boolean } | null;
+    notifications: number;
     [key: string]: unknown;
 }
 
@@ -37,6 +38,9 @@ export interface User {
     name: string;
     email: string;
     avatar?: string;
+    roles?: number;
+    is_root?: boolean | number;
+    is_active?: boolean | number;
     email_verified_at: string | null;
     created_at: string;
     updated_at: string;

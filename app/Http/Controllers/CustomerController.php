@@ -28,16 +28,13 @@ class CustomerController extends Controller
      */
     public function index(Request $request)
     {
-        $search = $request->get('q');
+        $search = trim((string) $request->get('q'));
 
         $query = Customer::orderBy('id', 'DESC');
 
-        if ($search) {
-            $query->where('name', 'like', '%' . $search . '%')
-                ->orWhere('cpf', 'like', '%' . $search . '%');
-        }
+        $query->search($search);
 
-        $customers = $query->paginate(12);
+        $customers = $query->paginate(12)->withQueryString();
         $customerlast = Customer::orderBy('id', 'DESC')->first();
         return Inertia::render('customers/index', ["customers" => $customers, "customerlast" => $customerlast]);
     }
@@ -56,8 +53,6 @@ class CustomerController extends Controller
     public function store(CustomerRequest $request): RedirectResponse
     {
         $data = $request->all();
-        $request->validated();
-        $data['id'] = Customer::exists() ? Customer::latest()->first()->id + 1 : 1;
         Customer::create($data);
         return redirect()->route('customers.index')->with('success', 'Cliente cadastrado com sucesso!');
     }
@@ -84,7 +79,6 @@ class CustomerController extends Controller
     public function update(CustomerRequest $request, Customer $customer): RedirectResponse
     {
         $data = $request->all();
-        $request->validated();
         $customer->update($data);
         return redirect()->route('customers.show', ['customer' => $customer->id])->with('success', 'Cliente alterado com sucesso!');
     }
