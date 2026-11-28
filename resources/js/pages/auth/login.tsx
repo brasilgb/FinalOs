@@ -18,10 +18,10 @@ type LoginForm = {
 
 interface LoginProps {
     status?: string;
-    canResetPassword: boolean;
+    canResetPassword?: boolean;
 }
 
-export default function Login({ status, canResetPassword }: LoginProps) {
+export default function Login({ status }: LoginProps) {
     const { auth } = usePage<{ auth?: { userexists?: boolean } }>().props;
     const [showPassword, setShowPassword] = useState(false);
 
@@ -67,14 +67,7 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                     </div>
 
                     <div className="grid gap-2">
-                        <div className="flex items-center justify-between">
-                            <Label htmlFor="password">Senha</Label>
-                            {canResetPassword && (
-                                <TextLink href={route('password.request')} className="text-sm hover:underline" tabIndex={5}>
-                                    Esqueceu a senha?
-                                </TextLink>
-                            )}
-                        </div>
+                        <Label htmlFor="password">Senha</Label>
                         <div className="relative">
                             <Lock className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
                             <Input
