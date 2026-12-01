@@ -32,8 +32,14 @@
 
         <title inertia>{{ config('app.name', 'Laravel') }}</title>
 
-        <link rel="icon" href="/favicon.ico" sizes="any">
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+        @php($companyLogo = data_get($page, 'props.company.logo'))
+        @if ($companyLogo)
+            <link rel="icon" href="{{ asset('storage/logos/' . $companyLogo) }}">
+            <link rel="apple-touch-icon" href="{{ asset('storage/logos/' . $companyLogo) }}">
+        @else
+            <link rel="icon" href="/favicon.ico" sizes="any">
+            <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+        @endif
 
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600" rel="stylesheet" />

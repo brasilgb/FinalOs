@@ -1,11 +1,8 @@
 const statusServico = [
     { value: "1", label: "Ordem Aberta" },
-    { value: "2", label: "Ordem Fechada" },
     { value: "3", label: "Orçamento Gerado" },
     { value: "4", label: "Orçamento Aprovado" },
-    { value: "5", label: "Executando reparo" },
     { value: "6", label: "(CA)Serviço concluído" },
-    { value: "7", label: "(CN)Serviço concluído" },
     { value: "8", label: "Entregue ao cliente" },
 ];
 

@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { statusServico } from "@/Utils/dataSelect";
+import { statusOrdemByValue } from "@/Utils/functions";
 import Select from 'react-select';
 import InputError from "@/components/input-error";
 import AlertSuccess from "@/components/app-alert-success";
@@ -106,7 +107,9 @@ export default function EditOrder({ customers, order, technicals, equipments }: 
 
     const defaultCustomer = optionsCustomer?.filter((o: any) => o.value == order?.customer_id).map((opt: any) => ({ value: opt.value, label: opt.label }));
     const defaultEquipament = optionsEquipment?.filter((o: any) => o.value == order?.equipment_id).map((opt: any) => ({ value: opt.value, label: opt.label }));
-    const statusDefault = statusServico?.filter((o: any) => o.value == order?.service_status).map((opt: any) => ({ value: opt.value, label: opt.label }));
+    const statusFound = statusServico?.filter((o: any) => o.value == order?.service_status).map((opt: any) => ({ value: opt.value, label: opt.label }));
+    // Ordens antigas podem ter status que não aparecem mais no menu; mantém o rótulo atual visível
+    const statusDefault = statusFound?.length ? statusFound : (order?.service_status ? [{ value: `${order.service_status}`, label: statusOrdemByValue(Number(order.service_status)) }] : []);
     const defaultTechnical = optionsTechnical?.filter((o: any) => o.value == order?.responsible_technician).map((opt: any) => ({ value: opt.value, label: opt.label }));
 
     return (
